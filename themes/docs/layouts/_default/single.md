@@ -1,5 +1,5 @@
 # {{ .Title }}
-{{ with .Params.description }}
+{{ with .Description }}
 {{ . }}
 {{ end }}
 {{ partial "markdown-body.txt" . -}}

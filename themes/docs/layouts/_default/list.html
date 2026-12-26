@@ -6,7 +6,7 @@
     {{- .Title -}}
   </h1>
 
-  {{- with .Params.description }}
+  {{- with .Description }}
   <p class="page-lead">{{ . }}</p>
   {{- end }}
 
@@ -21,7 +21,7 @@
       <a href="{{ .RelPermalink }}"
          class="flex items-center gap-3 px-3 py-2 -mx-3 rounded-md text-ink-soft hover:text-ink hover:bg-[color-mix(in_srgb,var(--ink)_5%,transparent)] transition-colors no-underline group">
         <span class="text-[0.84375rem] font-medium text-ink group-hover:text-accent-ink transition-colors">{{ .Title }}</span>
-        {{- with .Params.description }}
+        {{- with .Description }}
         <span class="text-[0.8125rem] text-ink-muted truncate">— {{ . }}</span>
         {{- end }}
       </a>
