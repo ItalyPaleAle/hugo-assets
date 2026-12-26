@@ -10,12 +10,12 @@
     "watch": "node ./scripts/build-css.mjs"
   },
   "devDependencies": {
-    "@tailwindcss/cli": "4.3.1",
-    "esbuild": "0.28.1",
-    "tailwindcss": "4.3.1"
+    "@tailwindcss/cli": "4.3.5",
+    "esbuild": "0.28.2",
+    "tailwindcss": "4.3.5"
   },
   "dependencies": {
-    "geist": "1.7.2",
-    "mermaid": "11.15.0"
+    "geist": "1.10.0",
+    "mermaid": "13.0.0"
   }
 }

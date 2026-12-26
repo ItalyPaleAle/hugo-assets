@@ -1,6 +1,9 @@
 {
   "private": true,
+  "scripts": {
+    "test": "bun test"
+  },
   "dependencies": {
-    "@vercel/functions": "3.7.5"
+    "@vercel/functions": "4.0.8"
   }
 }

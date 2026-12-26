@@ -1,7 +1,7 @@
 name = "docs"
 license = "MIT"
 licenselink = "https://opensource.org/licenses/MIT"
-min_version = "0.164.0" # If changed, update hugo.toml
+min_version = "0.173.1" # If changed, update hugo.toml
 
 [author]
   name = "ItalyPaleAle"
