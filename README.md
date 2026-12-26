@@ -108,14 +108,6 @@ Vercel runs it from the project's Root Directory (the docs folder) and skips the
 
 The command lives in the project settings rather than in this builder because Vercel runs it before the build command, when neither Go nor the builder is available yet.
 
-### Analytics proxy functions
-
-The builder adds two Vercel Functions to every site, which proxy the Plausible script (`/pls/index.js`) and events (`/pls/api/event`). They run on Vercel's [Bun runtime](https://vercel.com/docs/functions/runtimes/bun) (`bun1.4.x`). The runtime is set in the build output of each function, so sites don't need `bunVersion` in their `vercel.json`.
-
-To run the functions on another runtime, set the `VERCEL_DOCS_FUNCTION_RUNTIME` environment variable in the Vercel project, for example to `nodejs24.x`.
-
-After changing the functions' source in `cmd/vercel-docs-build/functions`, run `npm ci` in that folder and `go generate ./...` to update the bundles, then `npm test` (requires Bun).
-
 ## Markdown content negotiation (`Accept: text/markdown`)
 
 The clean `.md` URL is the discoverable address, but an agent shouldn't have to rewrite URLs to get markdown. Every page URL also answers with its markdown twin when the request asks for it, following the [acceptmarkdown.com](https://acceptmarkdown.com) convention:
