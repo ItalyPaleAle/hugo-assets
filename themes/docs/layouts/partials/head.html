@@ -7,7 +7,7 @@
     {{ .Title }} — {{ .Site.Title }}
   {{- end -}}
 </title>
-{{- with .Params.description }}<meta name="description" content="{{ . }}" />{{- end }}
+{{- with .Description }}<meta name="description" content="{{ . }}" />{{- end }}
 
 {{- /* The 404 page is served for any missing address, so it gets no canonical URL and is never indexed */}}
 {{- if eq .Kind "404" }}

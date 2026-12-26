@@ -1,5 +1,5 @@
 # {{ .Title | default .Site.Title }}
-{{ with .Params.description }}
+{{ with .Description }}
 {{ . }}
 {{ end }}
 {{ with .RawContent }}{{ partial "markdown-body.txt" $ }}
