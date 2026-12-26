@@ -451,10 +451,6 @@ body {
   padding: 1rem;
 }
 
-.mermaid svg .actor,
-.mermaid svg .actor-top,
-.mermaid svg .actor-bottom,
-.mermaid svg .actor-box,
 .mermaid svg rect.actor,
 .mermaid svg rect.actor-top,
 .mermaid svg rect.actor-bottom,
@@ -465,6 +461,8 @@ body {
 
 .mermaid svg .actor-line,
 .mermaid svg line.actor-line,
+.mermaid svg .actor-man line,
+.mermaid svg .actor-man circle,
 .mermaid svg .messageLine0,
 .mermaid svg .messageLine1,
 .mermaid svg .loopLine,

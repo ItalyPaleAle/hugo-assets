@@ -37,7 +37,8 @@ var managedVercelJSON []byte
 
 const (
 	// Default runtime on Vercel
-	defaultVercelRuntime = "nodejs24.x"
+	// This is the identifier that Vercel's own builders emit for "bunVersion": "1.4.x"; Vercel manages the patch version
+	defaultVercelRuntime = "bun1.4.x"
 
 	outputDir = ".vercel/output"
 	staticDir = ".vercel/output/static"
@@ -159,7 +160,7 @@ type routeCondition struct {
 	Value string `json:"value,omitempty"`
 }
 
-// functionConfig is the minimal .vc-config.json shape Vercel needs for a Node function
+// functionConfig is the minimal .vc-config.json shape Vercel needs for a JavaScript function
 // Each generated function directory gets one of these files next to index.js
 type functionConfig struct {
 	Runtime      string `json:"runtime"`
@@ -344,9 +345,10 @@ func writeFunctions() error {
 			return err
 		}
 
-		// Write the runtime metadata Vercel needs to execute the generated Node function
+		// Write the runtime metadata Vercel needs to execute the generated function
+		// The launcher type is "Nodejs" for the Bun runtime too, since Vercel uses the same launcher for all JavaScript functions
 		err = writeJSON(filepath.Join(funcDir, ".vc-config.json"), functionConfig{
-			Runtime:      nodeRuntime(),
+			Runtime:      functionRuntime(),
 			Handler:      "index.js",
 			LauncherType: "Nodejs",
 		})
@@ -389,10 +391,10 @@ func copyEmbeddedFunctionDir(sourceDir, destDir string) error {
 	return nil
 }
 
-// nodeRuntime allows consumers to opt into a newer Vercel runtime without changing this module
-func nodeRuntime() string {
+// functionRuntime allows consumers to opt into a different Vercel runtime without changing this module
+func functionRuntime() string {
 	// Environment override lets individual deployments move faster than the shared module default
-	runtimeName := os.Getenv("VERCEL_DOCS_NODE_RUNTIME")
+	runtimeName := os.Getenv("VERCEL_DOCS_FUNCTION_RUNTIME")
 	if runtimeName != "" {
 		return runtimeName
 	}
@@ -466,7 +468,7 @@ enableRobotsTXT = true
 [module]
   [module.hugoVersion]
     extended = true
-    min = '0.164.0'
+    min = '0.173.1'
 
 {{- range .ImageMounts }}
   [[module.mounts]]

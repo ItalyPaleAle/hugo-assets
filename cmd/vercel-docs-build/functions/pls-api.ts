@@ -33,7 +33,8 @@ export default {
     // Should also remove all Vercel headers
     newReq.headers.delete('Host')
     newReq.headers.delete('Cookie')
-    for (const key of newReq.headers.keys()) {
+    // Iterate over a copy of the keys, because deleting from a live iterator skips entries
+    for (const key of [...newReq.headers.keys()]) {
       if (key.startsWith('x-vercel-')) {
         newReq.headers.delete(key)
       }
@@ -44,11 +45,15 @@ export default {
 
     // Strip Cloudflare-specific response headers
     const responseHeaders = new Headers(upstreamResponse.headers)
-    for (const key of responseHeaders.keys()) {
+    for (const key of [...responseHeaders.keys()]) {
       if (key.toLowerCase().startsWith('cf-')) {
         responseHeaders.delete(key)
       }
     }
+
+    // The body was already decompressed by fetch, so these headers do not describe it anymore
+    responseHeaders.delete('content-encoding')
+    responseHeaders.delete('content-length')
 
     // Send the response
     return new Response(upstreamResponse.body, {

@@ -67,86 +67,13 @@ function getThemeVariables() {
   };
 }
 
-function getThemeCSS() {
-  const line = siteColor('--ink-muted');
-  const rule = siteColor('--rule');
-  const panel = siteColor('--panel');
-  const ink = siteColor('--ink');
-  const inkSoft = siteColor('--ink-soft');
+// Mermaid doesn't measure the page, and draws Gantt charts 1200px wide unless told otherwise, which makes them unreadable once scaled down to fit the content column
+function getGanttConfig() {
+  const widths = Array.from(document.querySelectorAll('pre.mermaid'), (el) => el.clientWidth);
+  const width = Math.max(...widths);
 
-  return `
-    .actor,
-    .actor-top,
-    .actor-bottom,
-    .actor-box,
-    rect.actor,
-    rect.actor-top,
-    rect.actor-bottom,
-    rect.actor-box {
-      fill: ${panel} !important;
-      stroke: ${rule} !important;
-    }
-
-    text.actor,
-    text.actor > tspan,
-    .actor text,
-    .actor tspan {
-      fill: ${ink} !important;
-      stroke: none !important;
-    }
-
-    .actor-line,
-    line.actor-line,
-    .actor-man line,
-    .actor-man circle {
-      stroke: ${line} !important;
-    }
-
-    .edgePath .path,
-    .flowchart-link,
-    .messageLine0,
-    .messageLine1,
-    .loopLine,
-    .transition,
-    .state-start,
-    .state-end {
-      stroke: ${line} !important;
-    }
-
-    .messageText,
-    .labelText,
-    .loopText,
-    .noteText,
-    .edgeLabel,
-    .edgeLabel p,
-    .edgeLabel span {
-      color: ${inkSoft} !important;
-      fill: ${inkSoft} !important;
-      stroke: none !important;
-    }
-
-    #arrowhead path,
-    #crosshead path,
-    .arrowheadPath,
-    .arrowMarkerPath,
-    marker path,
-    marker circle,
-    marker polygon {
-      fill: ${line} !important;
-      stroke: ${line} !important;
-    }
-
-    .divider,
-    .note,
-    rect.note,
-    .labelBox,
-    .node rect,
-    .node polygon,
-    .node circle,
-    .node ellipse {
-      stroke: ${rule} !important;
-    }
-  `;
+  // The width is 0 when all diagrams are hidden, for example in an inactive tab
+  return width > 0 ? { useWidth: width } : {};
 }
 
 function initializeMermaid() {
@@ -155,23 +82,28 @@ function initializeMermaid() {
     theme: 'base',
     fontFamily: 'Geist, system-ui, sans-serif',
     themeVariables: getThemeVariables(),
-    themeCSS: getThemeCSS(),
+    gantt: getGanttConfig(),
   });
 }
 
 async function renderMermaid() {
   initializeMermaid();
-  await mermaid.run({ querySelector: '.mermaid' });
+  // Match the <pre> only, because the SVGs that mermaid generates have the "mermaid" class too
+  await mermaid.run({ querySelector: 'pre.mermaid' });
 }
+
+// Rendering replaces the source of each diagram with an SVG, so save it to be able to render again when the color scheme changes
+// This saves the HTML, since text content would drop the line breaks (<br/>) in labels
+document.querySelectorAll('pre.mermaid').forEach((el) => {
+  el.dataset.src = el.innerHTML;
+});
 
 await renderMermaid();
 
 darkQuery.addEventListener('change', async () => {
-  document.querySelectorAll('.mermaid').forEach((el) => {
-    const src = el.dataset.src || el.textContent;
-    el.dataset.src = src;
+  document.querySelectorAll('pre.mermaid').forEach((el) => {
     el.removeAttribute('data-processed');
-    el.textContent = src;
+    el.innerHTML = el.dataset.src;
   });
   await renderMermaid();
 });

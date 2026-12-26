@@ -3,6 +3,8 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -578,5 +580,53 @@ func TestAssembleRoutesServesRootMarkdownFromDisk(t *testing.T) {
 		if route.Source == `^/(.+)\.md$` {
 			t.Errorf("route %d matches every .md path, including the physical /index.md and /404.md", i)
 		}
+	}
+}
+
+// TestWriteFunctionsRuntime confirms every generated function runs on Bun by default, and that the environment can override the runtime.
+func TestWriteFunctionsRuntime(t *testing.T) {
+	tests := []struct {
+		name     string
+		override string
+		want     string
+	}{
+		{name: "default", override: "", want: "bun1.4.x"},
+		{name: "override", override: "nodejs24.x", want: "nodejs24.x"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Chdir(t.TempDir())
+			t.Setenv("VERCEL_DOCS_FUNCTION_RUNTIME", tt.override)
+
+			err := writeFunctions()
+			if err != nil {
+				t.Fatalf("writeFunctions: %v", err)
+			}
+
+			for _, name := range []string{"pls-api", "pls-script"} {
+				funcDir := filepath.Join(outputDir, "functions", name+".func")
+				data, err := os.ReadFile(filepath.Join(funcDir, ".vc-config.json"))
+				if err != nil {
+					t.Fatalf("read function config: %v", err)
+				}
+
+				var got functionConfig
+				err = json.Unmarshal(data, &got)
+				if err != nil {
+					t.Fatalf("parse function config: %v", err)
+				}
+
+				want := functionConfig{Runtime: tt.want, Handler: "index.js", LauncherType: "Nodejs"}
+				if got != want {
+					t.Errorf("%s config = %+v, want %+v", name, got, want)
+				}
+
+				_, err = os.Stat(filepath.Join(funcDir, got.Handler))
+				if err != nil {
+					t.Errorf("%s handler: %v", name, err)
+				}
+			}
+		})
 	}
 }
